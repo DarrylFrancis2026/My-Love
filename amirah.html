@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For Amirah 🤍</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Petit+Formal+Script&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #f5ede0;
+    --blush: #e8c9b0;
+    --rose: #c9796a;
+    --deep: #8b4a42;
+    --gold: #d4a96a;
+    --white: #fffaf5;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background-color: var(--cream);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    font-family: 'Cormorant Garamond', serif;
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M12 21.593c-5.63-5.539-11-10.297-11-14.402 0-3.791 3.068-5.191 5.281-5.191 1.312 0 4.151.501 5.719 4.457 1.59-3.968 4.464-4.447 5.726-4.447 2.54 0 5.274 1.621 5.274 5.181 0 4.069-5.136 8.625-11 14.402z' fill='%23c9796a' opacity='0.6'/%3E%3C/svg%3E") 12 12, auto;
+  }
+
+  /* ── Background canvas ── */
+  #bg-canvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── Main stage ── */
+  #stage {
+    position: relative;
+    z-index: 10;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2rem;
+  }
+
+  .title-line {
+    font-family: 'Petit Formal Script', cursive;
+    font-size: clamp(1.6rem, 5vw, 2.8rem);
+    color: var(--deep);
+    opacity: 0;
+    animation: fadeUp 1.2s ease forwards 0.4s;
+    letter-spacing: 0.02em;
+    text-shadow: 0 2px 12px rgba(139,74,66,0.15);
+  }
+
+  .subtitle {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(0.85rem, 2.5vw, 1.1rem);
+    color: var(--rose);
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    opacity: 0;
+    animation: fadeUp 1.2s ease forwards 0.8s;
+  }
+
+  /* ── Push Button ── */
+  #push-btn {
+    position: relative;
+    margin-top: 0.5rem;
+    padding: 1rem 2.8rem;
+    background: transparent;
+    border: 1.5px solid var(--rose);
+    color: var(--deep);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    cursor: pointer;
+    opacity: 0;
+    animation: fadeUp 1.2s ease forwards 1.2s;
+    transition: background 0.3s, color 0.3s, box-shadow 0.3s, transform 0.15s;
+    border-radius: 2px;
+  }
+
+  #push-btn:hover {
+    background: var(--rose);
+    color: var(--white);
+    box-shadow: 0 8px 32px rgba(201,121,106,0.35);
+    transform: translateY(-2px);
+  }
+
+  #push-btn:active { transform: scale(0.97); }
+
+  #push-btn .btn-deco {
+    position: absolute;
+    top: -6px; left: -6px; right: -6px; bottom: -6px;
+    border: 1px solid rgba(201,121,106,0.3);
+    border-radius: 2px;
+    pointer-events: none;
+  }
+
+  /* ── Fireworks canvas ── */
+  #fw-canvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 20;
+    display: none;
+  }
+
+  /* ── Secret heart ── */
+  #secret-heart-wrap {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.7rem;
+    opacity: 0;
+    animation: heartPop 0.8s cubic-bezier(0.34,1.56,0.64,1) forwards;
+  }
+
+  #secret-heart-wrap.show { display: flex; }
+
+  #secret-heart {
+    width: 72px;
+    height: 72px;
+    cursor: pointer;
+    filter: drop-shadow(0 4px 18px rgba(201,121,106,0.5));
+    animation: heartBeat 1.6s ease-in-out infinite;
+    transition: transform 0.2s;
+  }
+
+  #secret-heart:hover { transform: scale(1.12); }
+
+  .press-hint {
+    font-family: 'Petit Formal Script', cursive;
+    font-size: 1.15rem;
+    color: var(--rose);
+    letter-spacing: 0.05em;
+  }
+
+  /* ── Modal ── */
+  #modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(139,74,66,0.18);
+    backdrop-filter: blur(6px);
+    z-index: 50;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #modal-overlay.show { display: flex; }
+
+  #modal-box {
+    background: var(--white);
+    border: 1px solid rgba(201,121,106,0.3);
+    border-radius: 4px;
+    padding: clamp(2rem, 6vw, 3.5rem) clamp(2rem, 7vw, 4rem);
+    max-width: min(520px, 90vw);
+    text-align: center;
+    position: relative;
+    box-shadow: 0 24px 80px rgba(139,74,66,0.18);
+    animation: modalIn 0.6s cubic-bezier(0.34,1.56,0.64,1) forwards;
+  }
+
+  .modal-deco {
+    position: absolute;
+    top: -1px; left: -1px; right: -1px; bottom: -1px;
+    border: 1px solid rgba(201,121,106,0.15);
+    border-radius: 4px;
+    pointer-events: none;
+  }
+
+  .modal-hearts-top {
+    display: flex;
+    justify-content: center;
+    gap: 0.4rem;
+    margin-bottom: 1.4rem;
+  }
+
+  .modal-hearts-top span {
+    font-size: 1rem;
+    color: var(--rose);
+    opacity: 0.7;
+  }
+
+  #modal-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.05rem, 3vw, 1.25rem);
+    color: var(--deep);
+    line-height: 1.85;
+    font-style: italic;
+    font-weight: 300;
+  }
+
+  #modal-close {
+    margin-top: 2rem;
+    background: none;
+    border: 1px solid var(--rose);
+    color: var(--rose);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 0.5rem 1.8rem;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: background 0.2s, color 0.2s;
+  }
+
+  #modal-close:hover { background: var(--rose); color: var(--white); }
+
+  /* ── Keyframes ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(22px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes heartPop {
+    from { opacity: 0; transform: scale(0.5); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+
+  @keyframes heartBeat {
+    0%,100% { transform: scale(1); }
+    14%     { transform: scale(1.13); }
+    28%     { transform: scale(1); }
+    42%     { transform: scale(1.08); }
+    70%     { transform: scale(1); }
+  }
+
+  @keyframes modalIn {
+    from { opacity: 0; transform: scale(0.88) translateY(20px); }
+    to   { opacity: 1; transform: scale(1) translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<!-- Background: hearts, stars, soft texture -->
+<canvas id="bg-canvas"></canvas>
+
+<!-- Fireworks -->
+<canvas id="fw-canvas"></canvas>
+
+<!-- Main content -->
+<div id="stage">
+  <p class="subtitle">a little something for you</p>
+  <h1 class="title-line">for my girl 🤍</h1>
+
+  <button id="push-btn">
+    <span class="btn-deco"></span>
+    push this button
+  </button>
+
+  <!-- Secret heart (shown after fireworks) -->
+  <div id="secret-heart-wrap">
+    <svg id="secret-heart" viewBox="0 0 100 90" xmlns="http://www.w3.org/2000/svg" onclick="openModal()">
+      <path d="M50 85 C50 85 5 55 5 27.5 C5 13.5 16 5 27.5 5 C36 5 44 9 50 16 C56 9 64 5 72.5 5 C84 5 95 13.5 95 27.5 C95 55 50 85 50 85Z"
+            fill="#c9796a"/>
+    </svg>
+    <p class="press-hint">press the heart for a secret message</p>
+  </div>
+</div>
+
+<!-- Modal -->
+<div id="modal-overlay">
+  <div id="modal-box">
+    <div class="modal-deco"></div>
+    <div class="modal-hearts-top">
+      <span>♡</span><span>♥</span><span>♡</span><span>♥</span><span>♡</span>
+    </div>
+    <p id="modal-text">
+      Amirah, my love, my babygirl,<br><br>
+      I'm happy to have known you in this lifetime and I have the privilege to share my life with you.<br><br>
+      You are amazing. You have a beautiful soul.<br><br>
+      Thank you for everything you do and everything you are.<br><br>
+      I love you ❤️
+    </p>
+    <button id="modal-close" onclick="closeModal()">close</button>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════
+   BACKGROUND CANVAS
+   Draws floating hearts & solid stars
+═══════════════════════════════ */
+(function () {
+  const canvas = document.getElementById('bg-canvas');
+  const ctx = canvas.getContext('2d');
+  let W, H;
+
+  const HEART_COUNT = 38;
+  const STAR_COUNT  = 55;
+
+  let hearts = [], stars = [];
+
+  function resize() {
+    W = canvas.width  = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+
+  function randomHeart() {
+    const size = 10 + Math.random() * 28;
+    return {
+      x: Math.random() * W,
+      y: Math.random() * H,
+      size,
+      alpha: 0.08 + Math.random() * 0.18,
+      speed: 0.12 + Math.random() * 0.22,
+      drift: (Math.random() - 0.5) * 0.4,
+      wobble: Math.random() * Math.PI * 2,
+      wobbleSpeed: 0.005 + Math.random() * 0.01,
+    };
+  }
+
+  function randomStar() {
+    return {
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: 1.2 + Math.random() * 2.2,
+      alpha: 0.25 + Math.random() * 0.5,
+      twinkle: Math.random() * Math.PI * 2,
+      twinkleSpeed: 0.012 + Math.random() * 0.018,
+    };
+  }
+
+  function init() {
+    resize();
+    hearts = Array.from({ length: HEART_COUNT }, randomHeart);
+    stars  = Array.from({ length: STAR_COUNT  }, randomStar);
+  }
+
+  function drawHeart(ctx, x, y, size, alpha) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = '#c9796a';
+    ctx.translate(x, y);
+    ctx.beginPath();
+    const s = size * 0.045;
+    ctx.moveTo(0, s * 4);
+    ctx.bezierCurveTo(-s*9, -s*2,  -s*18, s*6, 0, s*16);
+    ctx.bezierCurveTo( s*18, s*6,   s*9, -s*2, 0, s*4);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawStar(ctx, x, y, r, alpha) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = '#d4a96a';
+    ctx.beginPath();
+    for (let i = 0; i < 5; i++) {
+      const angle = (i * 4 * Math.PI) / 5 - Math.PI / 2;
+      const px = x + r * Math.cos(angle);
+      const py = y + r * Math.sin(angle);
+      i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function frame() {
+    ctx.clearRect(0, 0, W, H);
+
+    // Stars
+    for (const s of stars) {
+      s.twinkle += s.twinkleSpeed;
+      const a = s.alpha * (0.6 + 0.4 * Math.sin(s.twinkle));
+      drawStar(ctx, s.x, s.y, s.r, a);
+    }
+
+    // Hearts
+    for (const h of hearts) {
+      h.wobble += h.wobbleSpeed;
+      h.y -= h.speed;
+      h.x += h.drift + Math.sin(h.wobble) * 0.3;
+      if (h.y < -60) {
+        h.y = H + 60;
+        h.x = Math.random() * W;
+      }
+      drawHeart(ctx, h.x, h.y, h.size, h.alpha);
+    }
+
+    requestAnimationFrame(frame);
+  }
+
+  window.addEventListener('resize', resize);
+  init();
+  frame();
+})();
+
+/* ═══════════════════════════════
+   FIREWORKS
+═══════════════════════════════ */
+(function () {
+  const canvas = document.getElementById('fw-canvas');
+  const ctx    = canvas.getContext('2d');
+  let W, H;
+  let particles = [];
+  let rockets    = [];
+  let active     = false;
+  let endTime    = 0;
+
+  function resize() {
+    W = canvas.width  = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  const COLORS = ['#c9796a','#e8c9b0','#d4a96a','#fffaf5','#e07b7b','#f7c5b5','#a87060'];
+
+  function spawnRocket() {
+    const x = W * 0.15 + Math.random() * W * 0.7;
+    rockets.push({ x, y: H, vy: -(12 + Math.random() * 7), vx: (Math.random()-0.5)*2, life: 0 });
+  }
+
+  function explode(x, y) {
+    const color = COLORS[Math.floor(Math.random() * COLORS.length)];
+    const count = 60 + Math.floor(Math.random() * 40);
+    for (let i = 0; i < count; i++) {
+      const angle = (Math.PI * 2 * i) / count + Math.random() * 0.3;
+      const speed = 2 + Math.random() * 5;
+      particles.push({
+        x, y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        alpha: 1,
+        color,
+        r: 1.5 + Math.random() * 2,
+        decay: 0.016 + Math.random() * 0.012,
+        gravity: 0.09,
+      });
+    }
+    // heart burst every other explosion
+    if (Math.random() > 0.5) heartBurst(x, y);
+  }
+
+  function heartBurst(x, y) {
+    const count = 18;
+    for (let i = 0; i < count; i++) {
+      const t = (Math.PI * 2 * i) / count;
+      const hx = 16 * Math.pow(Math.sin(t), 3);
+      const hy = -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t));
+      const scale = 0.3 + Math.random() * 0.5;
+      particles.push({
+        x, y,
+        vx: hx * scale * 0.35,
+        vy: hy * scale * 0.35,
+        alpha: 1,
+        color: '#c9796a',
+        r: 2.5,
+        decay: 0.014,
+        gravity: 0.06,
+      });
+    }
+  }
+
+  function fwFrame(now) {
+    if (!active) return;
+
+    ctx.fillStyle = 'rgba(245,237,224,0.18)';
+    ctx.fillRect(0, 0, W, H);
+
+    // Spawn rockets
+    if (now < endTime && Math.random() < 0.045) spawnRocket();
+
+    // Update rockets
+    rockets = rockets.filter(r => {
+      r.x += r.vx; r.y += r.vy; r.life++;
+      // trail
+      ctx.beginPath();
+      ctx.arc(r.x, r.y, 2.5, 0, Math.PI*2);
+      ctx.fillStyle = 'rgba(212,169,106,0.8)';
+      ctx.fill();
+      if (r.vy > -3 || r.life > 80) { explode(r.x, r.y); return false; }
+      return true;
+    });
+
+    // Update particles
+    particles = particles.filter(p => {
+      p.x += p.vx; p.y += p.vy; p.vy += p.gravity;
+      p.vx *= 0.98; p.alpha -= p.decay;
+      if (p.alpha <= 0) return false;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = p.alpha;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      return true;
+    });
+
+    // Done?
+    if (now >= endTime && rockets.length === 0 && particles.length === 0) {
+      active = false;
+      canvas.style.display = 'none';
+      ctx.clearRect(0, 0, W, H);
+      showSecretHeart();
+      return;
+    }
+
+    requestAnimationFrame(fwFrame);
+  }
+
+  window.startFireworks = function () {
+    canvas.style.display = 'block';
+    active   = true;
+    endTime  = performance.now() + 5000;
+    particles = []; rockets = [];
+    requestAnimationFrame(fwFrame);
+  };
+})();
+
+/* ═══════════════════════════════
+   BUTTON + FLOW
+═══════════════════════════════ */
+document.getElementById('push-btn').addEventListener('click', function () {
+  this.style.opacity = '0';
+  this.style.pointerEvents = 'none';
+  document.querySelector('.title-line').style.opacity = '0';
+  document.querySelector('.subtitle').style.opacity   = '0';
+  setTimeout(() => window.startFireworks(), 300);
+});
+
+function showSecretHeart() {
+  const wrap = document.getElementById('secret-heart-wrap');
+  wrap.classList.add('show');
+}
+
+function openModal() {
+  document.getElementById('modal-overlay').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('show');
+}
+
+document.getElementById('modal-overlay').addEventListener('click', function (e) {
+  if (e.target === this) closeModal();
+});
+</script>
+</body>
+</html>
